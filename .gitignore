@@ -1,0 +1,13 @@
+# 编译产物
+/singbox-ui.exe
+
+# 第三方二进制（sing-box.exe 体积大，请按 README 自行下载/放置）
+/bin/
+
+# 运行时数据（含节点订阅、凭据、日志、PID 等敏感信息）
+/data/
+
+# 其他
+*.user
+*.suo
+.vs/
