@@ -296,6 +296,7 @@ namespace SboxUi
         int HitButton(Hit h, Point p, out int btn)
         {
             btn = -1;
+            if (p.Y < HeaderH) return -1;
             if (h.BtnUse.Contains(p)) { btn = BtnUseIndex; return h.Index; }
             if (h.BtnTest.Contains(p)) { btn = BtnTestIndex; return h.Index; }
             if (h.BtnDel.Contains(p)) { btn = BtnDelIndex; return h.Index; }

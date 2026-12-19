@@ -281,6 +281,7 @@ namespace SboxUi
             btnStop.Enabled = running && !busy;
             btnRestart.Enabled = core.Nodes.Count > 0 && !busy;
             btnImport.Enabled = !busy;
+            btnSettings.Enabled = !busy;
             btnClear.Enabled = !busy && core.Nodes.Count > 0;
             btnDelayAll.Enabled = !busy && running;
 
@@ -474,7 +475,11 @@ namespace SboxUi
                     string msg = "已导入 " + f.Added + " 个节点";
                     if (f.Dup > 0) msg += "，跳过重复 " + f.Dup + " 个";
                     ShowToast(msg);
-                    if (!core.Running && core.Nodes.Count > 0 && f.Added > 0) DoStart();
+                    if (f.Added > 0 && core.Nodes.Count > 0)
+                    {
+                        if (core.Running) DoRestart();
+                        else DoStart();
+                    }
                 }
             }
         }

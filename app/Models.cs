@@ -8,8 +8,6 @@ namespace SboxUi
     /// <summary>Tiny JSON helper over JavaScriptSerializer (Dictionary&lt;string,object&gt; trees + object[] arrays).</summary>
     public static class Jx
     {
-        static JavaScriptSerializer _ser = new JavaScriptSerializer();
-
         public static object Parse(string s)
         {
             JavaScriptSerializer ser = new JavaScriptSerializer();
@@ -20,7 +18,9 @@ namespace SboxUi
 
         public static string Serialize(object o)
         {
-            return _ser.Serialize(o);
+            JavaScriptSerializer ser = new JavaScriptSerializer();
+            ser.MaxJsonLength = int.MaxValue;
+            return ser.Serialize(o);
         }
 
         public static Dictionary<string, object> Dict(object o)

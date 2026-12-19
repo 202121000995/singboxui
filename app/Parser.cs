@@ -265,7 +265,8 @@ namespace SboxUi
             ob["server"] = add;
             ob["server_port"] = port;
             ob["uuid"] = id;
-            ob["security"] = Jx.Str(j, "scy") ?? "auto";
+            string scy = Jx.Str(j, "scy");
+            ob["security"] = string.IsNullOrEmpty(scy) ? "auto" : scy;
             ob["alter_id"] = Jx.Int(j, "aid", 0);
 
             string net = Jx.Str(j, "net") ?? "tcp";
@@ -405,15 +406,13 @@ namespace SboxUi
                 query = rest.Substring(q + 1);
                 rest = rest.Substring(0, q);
             }
-            rest = rest.TrimEnd('/');
-
             string method = "", password = "", host = "";
             int port = 0;
             if (rest.Contains("@"))
             {
                 int at = rest.LastIndexOf('@');
                 string userinfo = rest.Substring(0, at);
-                string hp = rest.Substring(at + 1);
+                string hp = rest.Substring(at + 1).TrimEnd('/');
                 try { userinfo = Uri.UnescapeDataString(userinfo); }
                 catch { }
                 if (!userinfo.Contains(":"))

@@ -11,6 +11,7 @@ namespace SboxUi
         ComboBox cmbListen, cmbLevel;
         Button btnOk, btnCancel;
         Label lblNote;
+        Label lblHttpCap, lblSocksCap, lblClashCap, lblListen, lblLevel, lblDnsCap, lblTestUrlCap;
 
         public SettingsForm(Core core)
         {
@@ -58,6 +59,13 @@ namespace SboxUi
             int li = cmbLevel.Items.IndexOf(core.Settings.LogLevel ?? "info");
             cmbLevel.SelectedIndex = li >= 0 ? li : 2;
 
+            lblHttpCap = Ui.MakeLabel("HTTP 代理端口", Theme.Muted, 9f, false);
+            lblSocksCap = Ui.MakeLabel("SOCKS5 代理端口", Theme.Muted, 9f, false);
+            lblClashCap = Ui.MakeLabel("Clash API 端口", Theme.Muted, 9f, false);
+            lblListen = Ui.MakeLabel("监听地址", Theme.Muted, 9f, false);
+            lblLevel = Ui.MakeLabel("日志等级", Theme.Muted, 9f, false);
+            lblDnsCap = Ui.MakeLabel("本地 DNS", Theme.Muted, 9f, false);
+            lblTestUrlCap = Ui.MakeLabel("测速 URL", Theme.Muted, 9f, false);
             lblNote = Ui.MakeLabel("运行中保存会自动重启 sing-box 并应用新端口", Theme.Muted, 8f, false);
             btnOk = Ui.MakeBtn("保存", true, 30);
             btnCancel = Ui.MakeBtn("取消", false, 30);
@@ -66,7 +74,9 @@ namespace SboxUi
             AcceptButton = btnOk;
             CancelButton = btnCancel;
 
-            Controls.AddRange(new Control[] { txtHttp, txtSocks, txtClash, txtDns, txtTestUrl, cmbListen, cmbLevel, lblNote, btnOk, btnCancel });
+            Controls.AddRange(new Control[] { lblHttpCap, txtHttp, lblSocksCap, txtSocks, lblClashCap, txtClash,
+                lblListen, cmbListen, lblLevel, cmbLevel, lblDnsCap, txtDns, lblTestUrlCap, txtTestUrl,
+                lblNote, btnOk, btnCancel });
             LayoutAll();
             Resize += delegate { LayoutAll(); };
         }
@@ -81,22 +91,18 @@ namespace SboxUi
             int y = pad;
             int gap = Theme.S(40);
 
-            AddRow("HTTP 代理端口", txtHttp, y, pad, labelW, fieldX, fieldW); y += gap;
-            AddRow("SOCKS5 代理端口", txtSocks, y, pad, labelW, fieldX, fieldW); y += gap;
-            AddRow("Clash API 端口", txtClash, y, pad, labelW, fieldX, fieldW); y += gap;
+            AddRow(lblHttpCap, txtHttp, y, pad, labelW, fieldX, fieldW); y += gap;
+            AddRow(lblSocksCap, txtSocks, y, pad, labelW, fieldX, fieldW); y += gap;
+            AddRow(lblClashCap, txtClash, y, pad, labelW, fieldX, fieldW); y += gap;
 
-            Label lbl1 = Ui.MakeLabel("监听地址", Theme.Muted, 9f, false);
-            lbl1.Location = new Point(pad, y + Theme.S(9));
-            Controls.Add(lbl1);
+            lblListen.Location = new Point(pad, y + Theme.S(9));
             cmbListen.SetBounds(fieldX, y + Theme.S(5), fieldW, Theme.S(28)); y += gap;
 
-            Label lbl2 = Ui.MakeLabel("日志等级", Theme.Muted, 9f, false);
-            lbl2.Location = new Point(pad, y + Theme.S(9));
-            Controls.Add(lbl2);
+            lblLevel.Location = new Point(pad, y + Theme.S(9));
             cmbLevel.SetBounds(fieldX, y + Theme.S(5), fieldW, Theme.S(28)); y += gap;
 
-            AddRow("本地 DNS", txtDns, y, pad, labelW, fieldX, fieldW); y += gap;
-            AddRow("测速 URL", txtTestUrl, y, pad, labelW, fieldX, fieldW); y += gap;
+            AddRow(lblDnsCap, txtDns, y, pad, labelW, fieldX, fieldW); y += gap;
+            AddRow(lblTestUrlCap, txtTestUrl, y, pad, labelW, fieldX, fieldW); y += gap;
 
             lblNote.Location = new Point(pad, y + Theme.S(2));
             int by = H - pad - btnOk.Height;
@@ -104,11 +110,9 @@ namespace SboxUi
             btnOk.Location = new Point(btnCancel.Left - Theme.S(8) - btnOk.Width, by);
         }
 
-        void AddRow(string cap, TextBox box, int y, int pad, int labelW, int fieldX, int fieldW)
+        void AddRow(Label l, TextBox box, int y, int pad, int labelW, int fieldX, int fieldW)
         {
-            Label l = Ui.MakeLabel(cap, Theme.Muted, 9f, false);
             l.Location = new Point(pad, y + Theme.S(6));
-            Controls.Add(l);
             box.SetBounds(fieldX, y + Theme.S(2), fieldW, Theme.S(26));
         }
 

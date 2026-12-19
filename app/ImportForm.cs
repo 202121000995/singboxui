@@ -48,6 +48,7 @@ namespace SboxUi
             btnCancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             AcceptButton = btnOk;
             CancelButton = btnCancel;
+            FormClosing += delegate(object s, FormClosingEventArgs e) { if (working) e.Cancel = true; };
 
             Controls.AddRange(new Control[] { lblHint, txtText, lblUrlCap, txtUrl, btnFetch, lblResult, btnV2, btnOk, btnCancel });
             LayoutAll();
@@ -82,6 +83,7 @@ namespace SboxUi
             btnOk.Enabled = !w;
             btnFetch.Enabled = !w;
             btnV2.Enabled = !w;
+            btnCancel.Enabled = !w;
             Cursor = w ? Cursors.WaitCursor : Cursors.Default;
         }
 

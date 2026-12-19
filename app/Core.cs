@@ -54,6 +54,7 @@ namespace SboxUi
         static readonly Encoding Utf8 = new UTF8Encoding(false);
         Process proc;
         int idCounter;
+        bool versionAttempted;
 
         public Core()
         {
@@ -79,6 +80,16 @@ namespace SboxUi
             {
                 lock (logSync)
                 {
+                    try
+                    {
+                        if (File.Exists(LogPath) && new FileInfo(LogPath).Length > 5 * 1024 * 1024)
+                        {
+                            string old = LogPath + ".old";
+                            if (File.Exists(old)) File.Delete(old);
+                            File.Move(LogPath, old);
+                        }
+                    }
+                    catch { }
                     File.AppendAllText(LogPath, line + Environment.NewLine, Utf8);
                 }
             }
@@ -239,8 +250,10 @@ namespace SboxUi
 
         void ResolveVersion()
         {
+            if (versionAttempted) return;
             Version = "";
             if (!EnsureBin()) return;
+            versionAttempted = true;
             try
             {
                 ProcessStartInfo psi = new ProcessStartInfo(BinPath, "version");
@@ -250,8 +263,15 @@ namespace SboxUi
                 psi.RedirectStandardError = true;
                 using (Process p = Process.Start(psi))
                 {
-                    string outText = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
-                    p.WaitForExit(8000);
+                    System.Threading.Tasks.Task<string> outTask = p.StandardOutput.ReadToEndAsync();
+                    System.Threading.Tasks.Task<string> errTask = p.StandardError.ReadToEndAsync();
+                    if (!p.WaitForExit(5000))
+                    {
+                        try { p.Kill(); } catch { }
+                        try { p.WaitForExit(1000); } catch { }
+                    }
+                    string outText = "";
+                    try { outText = outTask.GetAwaiter().GetResult() + errTask.GetAwaiter().GetResult(); } catch { }
                     Match m = Regex.Match(outText, @"sing-box version (\S+)");
                     if (m.Success) Version = m.Groups[1].Value;
                 }
@@ -734,11 +754,20 @@ namespace SboxUi
             req.UserAgent = "singbox-ui/2.0 (v2rayN-compatible; clash)";
             req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
             req.Proxy = null;
+            const int MaxChars = 8 * 1024 * 1024;
             using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
             using (Stream s = resp.GetResponseStream())
             using (StreamReader sr = new StreamReader(s, Encoding.UTF8))
             {
-                string text = sr.ReadToEnd();
+                StringBuilder sb = new StringBuilder();
+                char[] buf = new char[8192];
+                int n;
+                while ((n = sr.Read(buf, 0, buf.Length)) > 0)
+                {
+                    sb.Append(buf, 0, n);
+                    if (sb.Length > MaxChars) throw new Exception("订阅内容过大（超过 8MB）");
+                }
+                string text = sb.ToString();
                 if (!text.Contains("://"))
                 {
                     string d = TryB64(text);
